@@ -1,6 +1,6 @@
 # PolicyPilot Web
 
-The web app for [PolicyPilot](https://github.com/<your-username>/hr-policy-pilot), an HR assistant that
+The web app for [PolicyPilot](https://github.com/ms7199/hr-policy-pilot), an HR assistant that
 answers employee questions from the company's own policy documents, with citations.
 
 This repo holds the browser app only. The API, database and AI pipeline live in the backend repo
