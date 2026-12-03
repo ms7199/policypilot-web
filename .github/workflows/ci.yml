@@ -1,0 +1,38 @@
+# CI: the same Makefile targets you run locally, inside the same Docker image.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The container runs as uid 1000; let it write build output into the checkout.
+      - name: Make workspace writable for the container user
+        run: chmod -R a+rwX .
+
+      - name: Build dev image
+        run: make build
+
+      - name: Lint, typecheck, test, build
+        run: make check
+
+      # The committed schema.d.ts must be generated from the committed openapi.json (no hand edits).
+      - name: API types match the committed schema
+        run: |
+          docker compose run --rm --no-deps web pnpm gen:api
+          git diff --exit-code -- src/api || (echo "::error::src/api/schema.d.ts is stale. Run 'make types' and commit." && exit 1)

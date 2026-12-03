@@ -2,7 +2,7 @@
 
 Status: **plan only, no code yet.** In the main build order the frontend is step 6. Before any code there is a design mockup (PR 0, below), which needs approval first.
 
-Everything frontend-related lives in this `web/` folder.
+Everything frontend-related lives in this repo (`policypilot-web`); the API is in the `hr-policy-pilot` repo.
 
 ---
 
@@ -232,7 +232,7 @@ A plain page that shows the `request_id` in mono so a failure can be traced in t
 ## 5. Folder layout
 
 ```
-web/
+policypilot-web/
   PLAN.md
   package.json  pnpm-lock.yaml  vite.config.ts  tsconfig.json
   eslint.config.js  .prettierrc  vercel.json  Dockerfile  .env.example
@@ -256,14 +256,15 @@ web/
 
 ## 6. Running it (Docker only)
 
-- **Compose:** a `web` service built from `web/Dockerfile` (Node 24 LTS pinned by digest) runs `vite --host` on port 5173. Source is bind-mounted and `node_modules` sits in a named volume.
+- **Repo:** the frontend is its own repo (`policypilot-web`), separate from the backend (`hr-policy-pilot`). It has its own `docker-compose.yml`, Makefile, CI and Vercel project.
+- **Compose:** a `web` service built from `Dockerfile` (Node 24 LTS pinned by digest) runs `vite --host` on port 5173. Source is bind-mounted; `node_modules` stays in an anonymous volume from the image. The browser calls the backend's API at `http://localhost:8000`.
 - **Make targets:**
-  - `make web`: start the dev server
-  - `make web-shell`
-  - `make web-lint`, `make web-test`, `make web-e2e`
-  - `make web-types`: regenerate `schema.d.ts` from the running API
+  - `make up` / `make dev`: start the dev server
+  - `make shell`
+  - `make lint`, `make test`, `make check` (later `make e2e`)
+  - `make types`: pull `openapi.json` from the running API and regenerate `schema.d.ts`
 - **CORS:** add `http://localhost:5173` and the Vercel domain to `CORS_ORIGINS`.
-- **CI:** a `web` job runs lint, typecheck, unit tests, a types-drift check and the build. The e2e job brings up the compose stack, runs `make seed`, then runs Playwright.
+- **CI:** runs lint, typecheck, unit tests, the build and a check that `schema.d.ts` matches the committed `openapi.json`. The later e2e job checks out the backend repo too, starts its compose stack, runs `make seed`, then runs Playwright.
 
 ---
 
@@ -278,7 +279,7 @@ web/
 
 ## 8. Build order (one PR each)
 
-0. **Design mockup:** done for the landing page (`web/design/landing.html`; deleted once the React landing page exists). It doesn't yet include the §4.1 story scenes.
+0. **Design mockup:** done for the landing page (an HTML mockup, since deleted: the React home page replaced it). It doesn't yet include the §4.1 story scenes.
 1. `chore(web)`: **done** except the Vercel deploy (needs the GitHub repo). Includes the scaffold, Docker service, Make targets, lint and format with design rules, tokens and fonts, `/styleguide`, CI steps, generated API types and `vercel.json`.
 2. `feat(web)`: **done**. Login, company signup, accept-invite, one-click demo login (API `POST /auth/demo-login`, behind `DEMO_LOGIN_ENABLED` / `VITE_DEMO_LOGIN`, refused in prod), session in memory + sessionStorage with auto-expiry, route guards, role-aware app shell, `/app` welcome and `/app/profile` with change password.
 3. `feat(web)`: documents register, upload and job progress, document detail and chunk inspector

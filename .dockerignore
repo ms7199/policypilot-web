@@ -5,5 +5,4 @@ coverage
 .env
 .env.*
 !.env.example
-design
 .DS_Store

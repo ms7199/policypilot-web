@@ -8,7 +8,7 @@ import type { paths } from "./schema";
 
 /**
  * Typed API client. Paths, params and bodies come from the generated OpenAPI types
- * (`make web-types`), so a backend change that breaks the frontend fails `tsc`.
+ * (`make types`), so a backend change that breaks the frontend fails `tsc`.
  */
 export const api = createClient<paths>({
   baseUrl: env.VITE_API_BASE_URL,

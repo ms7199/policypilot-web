@@ -1,0 +1,35 @@
+# Fast checks before every commit. Install once:  uvx pre-commit install
+# Type checks, tests and the build run in CI and via `make check` (inside Docker).
+
+default_install_hook_types: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+        exclude: ^tsconfig.*\.json$ # tsconfig allows comments
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        args: ["--branch", "main"]
+
+  # ESLint (incl. design rules) + Prettier, run in Docker
+  - repo: local
+    hooks:
+      - id: lint
+        name: lint (eslint + prettier, in Docker)
+        entry: make lint
+        language: system
+        pass_filenames: false
+
+  # Docker-based variant: needs only Docker on the Mac (no Go toolchain)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks-docker

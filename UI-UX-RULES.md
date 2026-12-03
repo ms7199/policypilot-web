@@ -144,6 +144,7 @@ Buttons:
 
 Every screen that loads data handles all of these:
 `₹
+
 | State                     | How                                                                                                                                                                                                                                              |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Loading**               | A short mono line: `<p role="status" className="font-mono text-sm text-ink-muted">Loading employees…</p>`. No spinners, no grey skeleton blocks. Keep old data visible while new data loads (`placeholderData: keepPreviousData`, faded to 60%). |
@@ -234,7 +235,7 @@ Write for HR people and employees, not engineers.
 
 - Colours, fonts, radii only through tokens and Tailwind classes. Inline `style` only for computed values (`--d`, `--w`, widths).
 - Content that describes the product lives in one data file per page (like `routes/home/content.ts`), not scattered through components.
-- API types come from `src/api/schema.d.ts` (`make web-types`); never hand-write a type the API already defines.
+- API types come from `src/api/schema.d.ts` (`make types`); never hand-write a type the API already defines.
 - Every new screen gets tests for its main path, its empty/error states and its permission rules (`src/test/render.tsx` + `src/test/mockApi.ts`).
 
 ---
@@ -247,7 +248,7 @@ Write for HR people and employees, not engineers.
 - [ ] Works with the keyboard alone; focus is always visible.
 - [ ] Words follow §9: plain, honest, no jargon.
 - [ ] Motion respects reduced motion and can be paused if it loops.
-- [ ] `make web-check` passes (lint incl. design rules, types, tests, build).
+- [ ] `make check` passes (lint incl. design rules, types, tests, build).
 - [ ] Added to `/styleguide` if it's a new reusable component.
 
 ---
@@ -262,4 +263,4 @@ Write for HR people and employees, not engineers.
 | Strict types, no unused code                                         | `tsc` strict + `typescript-eslint` strict                                       |
 | Formatting                                                           | Prettier                                                                        |
 
-All of these run in `make web-check`, pre-commit and CI.
+All of these run in `make check`, pre-commit and CI.
